@@ -44,6 +44,22 @@ export async function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
+  // Forward Supabase auth query redirects that land on "/" when /auth/callback isn't allowlisted yet
+  if (pathname === '/') {
+    const sp = request.nextUrl.searchParams;
+    if (sp.has('code') || (sp.has('token_hash') && sp.has('type'))) {
+      const cbUrl = new URL('/auth/callback', request.url);
+      cbUrl.search = request.nextUrl.search;
+      return NextResponse.redirect(cbUrl);
+    }
+    const authErrCode = sp.get('error_code') || sp.get('error');
+    if (authErrCode) {
+      const loginUrl = new URL('/auth/login', request.url);
+      loginUrl.searchParams.set('error', authErrCode);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   if (pathname.startsWith('/dashboard')) {
     if (!user) {
       const loginUrl = new URL('/auth/login', request.url);

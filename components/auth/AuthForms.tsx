@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, MailCheck, AlertCircle, LogIn, UserPlus, KeyRound } from 'lucide-react';
@@ -109,20 +109,92 @@ export function LoginForm({
     nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
       ? nextParam
       : '/dashboard';
-  const urlError = searchParams.get('error');
+  const urlError = searchParams.get('error_code') || searchParams.get('error');
+
+  const getInitialAuthError = (errCode: string | null): string | null => {
+    if (errCode === 'account_restricted') {
+      return 'This account is suspended or banned. Contact support for assistance.';
+    }
+    if (errCode === 'otp_expired' || errCode === 'access_denied') {
+      return 'That verification link has already been used or expired. If you already clicked it once, your account is likely confirmed — try signing in below, or resend a fresh confirmation email.';
+    }
+    if (errCode === 'auth_callback_failed') {
+      return 'Email verification or sign-in link expired or was already opened. Try signing in below or resend a new link.';
+    }
+    return null;
+  };
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(
-    urlError === 'account_restricted'
-      ? 'This account is suspended or banned. Contact support for assistance.'
-      : urlError === 'auth_callback_failed'
-        ? 'Email verification or sign-in link expired. Please try again.'
-        : null
+  const [formError, setFormError] = useState<string | null>(() =>
+    getInitialAuthError(urlError)
   );
+  const [showResend, setShowResend] = useState<boolean>(
+    urlError === 'otp_expired' ||
+      urlError === 'access_denied' ||
+      urlError === 'auth_callback_failed'
+  );
+  const [resending, setResending] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.hash) return;
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const hashCode = hashParams.get('error_code') || hashParams.get('error');
+    const msg = getInitialAuthError(hashCode);
+    if (msg) {
+      void Promise.resolve().then(() => {
+        setFormError(msg);
+        if (
+          hashCode === 'otp_expired' ||
+          hashCode === 'access_denied' ||
+          hashCode === 'auth_callback_failed'
+        ) {
+          setShowResend(true);
+        }
+      });
+    }
+  }, []);
+
+  const handleResendConfirmation = async () => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrors((prev) => ({
+        ...prev,
+        email: 'Enter your registered email address above to resend confirmation.',
+      }));
+      return;
+    }
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) return;
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: cleanEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        },
+      });
+      if (error) {
+        toast({
+          variant: 'error',
+          title: 'Could not resend email',
+          description: error.message,
+        });
+        return;
+      }
+      toast({
+        variant: 'success',
+        title: 'Confirmation Email Sent',
+        description: `Sent a fresh verification link to ${cleanEmail}.`,
+      });
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,6 +227,9 @@ export function LoginForm({
 
       if (error) {
         setFormError(error.message);
+        if (error.message.toLowerCase().includes('confirm')) {
+          setShowResend(true);
+        }
         return;
       }
 
@@ -187,10 +262,23 @@ export function LoginForm({
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-3.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+          className="rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-3.5 text-xs text-[#FCA5A5] space-y-2.5"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{formError}</span>
+          <div className="flex items-start gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{formError}</span>
+          </div>
+          {showResend && (
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              loading={resending}
+              onClick={handleResendConfirmation}
+            >
+              Resend Confirmation Email
+            </Button>
+          )}
         </div>
       )}
 
@@ -287,6 +375,7 @@ export function SignupForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [verificationSent, setVerificationSent] = useState(false);
+  const [resendingSignup, setResendingSignup] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -362,6 +451,32 @@ export function SignupForm({
   };
 
   if (verificationSent) {
+    const handleResendSignup = async () => {
+      const supabase = createBrowserSupabaseClient();
+      if (!supabase) return;
+      setResendingSignup(true);
+      try {
+        const { error } = await supabase.auth.resend({
+          type: 'signup',
+          email: email.trim(),
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          },
+        });
+        if (error) {
+          toast({ variant: 'error', title: 'Resend failed', description: error.message });
+          return;
+        }
+        toast({
+          variant: 'success',
+          title: 'Email Resent',
+          description: 'A fresh confirmation link has been sent.',
+        });
+      } finally {
+        setResendingSignup(false);
+      }
+    };
+
     return (
       <Card padding="lg" className="text-center space-y-4">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#10B981]/15 text-[#10B981]">
@@ -374,12 +489,23 @@ export function SignupForm({
           We sent a verification link to <strong className="text-[#F8FAFC]">{email}</strong>.
           Confirm your address to activate your player profile and enter tournaments.
         </p>
-        <Link
-          href="/auth/login"
-          className="inline-flex text-sm font-semibold text-[#C4B5FD] hover:text-[#F8FAFC]"
-        >
-          Return to Sign In
-        </Link>
+        <div className="pt-2 flex flex-col items-center gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={resendingSignup}
+            onClick={handleResendSignup}
+          >
+            Resend Confirmation Email
+          </Button>
+          <Link
+            href="/auth/login"
+            className="inline-flex text-sm font-semibold text-[#C4B5FD] hover:text-[#F8FAFC]"
+          >
+            Return to Sign In
+          </Link>
+        </div>
       </Card>
     );
   }
@@ -401,7 +527,7 @@ export function SignupForm({
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-3.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+          className="flex items-start gap-2 rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-3.5 text-xs text-[#FCA5A5]"
         >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{formError}</span>
