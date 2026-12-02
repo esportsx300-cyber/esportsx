@@ -2,8 +2,26 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
+function resolveRedirectOrigin(request: NextRequest, fallbackOrigin: string): string {
+  if (process.env.NODE_ENV === 'development') return fallbackOrigin;
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const hostHeader = request.headers.get('host')?.split(',')[0]?.trim();
+  const trustedProxyHost =
+    forwardedHost &&
+    /^[a-z0-9.-]+(:\d+)?$/i.test(forwardedHost) &&
+    (process.env.VERCEL === '1' || forwardedHost === hostHeader);
+
+  if (trustedProxyHost) {
+    const protoHeader = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+    const proto = protoHeader === 'http' ? 'http' : 'https';
+    return `${proto}://${forwardedHost}`;
+  }
+  return fallbackOrigin;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
+  const redirectOrigin = resolveRedirectOrigin(request, origin);
   const code = searchParams.get('code');
   const tokenHash = searchParams.get('token_hash');
   const type = searchParams.get('type') as EmailOtpType | null;
@@ -14,7 +32,7 @@ export async function GET(request: NextRequest) {
     next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
 
   if (errorCode || errorParam) {
-    const loginUrl = new URL('/auth/login', origin);
+    const loginUrl = new URL('/auth/login', redirectOrigin);
     loginUrl.searchParams.set('error', errorCode || errorParam || 'auth_callback_failed');
     return NextResponse.redirect(loginUrl);
   }
@@ -24,7 +42,7 @@ export async function GET(request: NextRequest) {
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
-        return NextResponse.redirect(`${origin}${safeNext}`);
+        return NextResponse.redirect(`${redirectOrigin}${safeNext}`);
       }
     }
 
@@ -34,12 +52,12 @@ export async function GET(request: NextRequest) {
         type,
       });
       if (!error) {
-        return NextResponse.redirect(`${origin}${safeNext}`);
+        return NextResponse.redirect(`${redirectOrigin}${safeNext}`);
       }
     }
   }
 
   return NextResponse.redirect(
-    `${origin}/auth/login?error=auth_callback_failed`
+    `${redirectOrigin}/auth/login?error=auth_callback_failed`
   );
 }

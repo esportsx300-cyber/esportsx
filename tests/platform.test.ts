@@ -26,7 +26,8 @@ import {
   adminUserUpdateSchema,
 } from '../lib/validators/admin.ts';
 import { contactMessageSchema } from '../lib/validators/public.ts';
-import { checkRateLimit } from '../lib/rate-limit.ts';
+import { getSiteUrl } from '../lib/supabase/config.ts';
+import { checkRateLimit, verifySameOrigin } from '../lib/rate-limit.ts';
 import { isSafeUrl, slugify } from '../lib/utils.ts';
 
 const ROOT = process.cwd();
@@ -219,6 +220,44 @@ test('Utils slugify, isSafeUrl, and rate limiter work safely', () => {
   assert.equal(checkRateLimit(key, 2, 60_000).allowed, true);
   assert.equal(checkRateLimit(key, 2, 60_000).allowed, true);
   assert.equal(checkRateLimit(key, 2, 60_000).allowed, false);
+
+  const prevSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const prevProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const prevVercelEnv = process.env.VERCEL_ENV;
+  try {
+    process.env.NEXT_PUBLIC_SITE_URL = 'http://localhost:3000';
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'esportsx-six.vercel.app';
+    process.env.VERCEL_ENV = 'production';
+    assert.equal(getSiteUrl(), 'https://esportsx-six.vercel.app');
+  } finally {
+    if (prevSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = prevSiteUrl;
+    if (prevProdUrl === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    else process.env.VERCEL_PROJECT_PRODUCTION_URL = prevProdUrl;
+    if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = prevVercelEnv;
+  }
+
+  const fakeReq = (origin: string, host: string, forwardedHost?: string) =>
+    ({
+      headers: {
+        get(name: string) {
+          if (name === 'origin') return origin;
+          if (name === 'host') return host;
+          if (name === 'x-forwarded-host') return forwardedHost ?? null;
+          return null;
+        },
+      },
+    }) as never;
+
+  assert.equal(
+    verifySameOrigin(fakeReq('https://esportsx-six.vercel.app', 'internal.vercel', 'esportsx-six.vercel.app')),
+    true
+  );
+  assert.equal(
+    verifySameOrigin(fakeReq('https://evil.example', 'esportsx-six.vercel.app')),
+    false
+  );
 });
 
 test('Security & Integrity Static Audit across codebase', () => {

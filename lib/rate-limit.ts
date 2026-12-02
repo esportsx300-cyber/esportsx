@@ -44,14 +44,15 @@ export function getClientIp(req: NextRequest): string {
 export function verifySameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get('origin');
   const host = req.headers.get('host');
-  if (!origin || !host) {
+  const forwardedHost = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  if (!origin || (!host && !forwardedHost)) {
     // Allow non-browser or same-origin calls lacking Origin header when sec-fetch-site isn't cross-site
     const fetchSite = req.headers.get('sec-fetch-site');
     return fetchSite !== 'cross-site';
   }
   try {
     const originHost = new URL(origin).host;
-    return originHost === host;
+    return originHost === host || (Boolean(forwardedHost) && originHost === forwardedHost);
   } catch {
     return false;
   }

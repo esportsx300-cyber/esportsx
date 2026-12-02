@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import { MotionProvider } from '@/components/ui/MotionProvider';
 import { ToastProvider } from '@/components/ui/Toast';
+import { getSiteUrl } from '@/lib/supabase/config';
 import './globals.css';
 
 const inter = Inter({
@@ -17,6 +18,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     template: '%s | E-SPORT X',
     default: 'E-SPORT X — Competitive Gaming & Esports Arena',
