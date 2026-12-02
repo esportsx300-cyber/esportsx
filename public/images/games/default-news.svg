@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#14141B"/>
+  <defs>
+    <radialGradient id="g-news" cx="25%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#7C3AED" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#09090D" stop-opacity="0.9"/>
+    </radialGradient>
+    <pattern id="grid-news" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="540" fill="url(#grid-news)"/>
+  <rect width="960" height="540" fill="url(#g-news)"/>
+  <rect x="72" y="130" width="220" height="8" rx="4" fill="#7C3AED" fill-opacity="0.7"/>
+  <rect x="72" y="160" width="420" height="14" rx="7" fill="#F8FAFC" fill-opacity="0.14"/>
+  <rect x="72" y="190" width="320" height="14" rx="7" fill="#F8FAFC" fill-opacity="0.09"/>
+  <path d="M740 160L840 270L740 380" stroke="#7C3AED" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+  <path d="M840 160L740 270L840 380" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+</svg>

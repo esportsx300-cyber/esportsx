@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" fill="none">
+  <rect width="1280" height="540" fill="#09090D"/>
+  <defs>
+    <radialGradient id="g-tourn" cx="78%" cy="28%" r="65%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#3B82F6" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#09090D" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid-tourn" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="540" fill="url(#grid-tourn)"/>
+  <rect width="1280" height="540" fill="url(#g-tourn)"/>
+  <path d="M840 160H960V210H1040V330H960V380H840" stroke="#7C3AED" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M1040 270H1160" stroke="#3B82F6" stroke-opacity="0.55" stroke-width="2"/>
+  <circle cx="1160" cy="270" r="8" fill="#7C3AED"/>
+  <circle cx="840" cy="160" r="6" fill="#3B82F6" fill-opacity="0.7"/>
+  <circle cx="840" cy="380" r="6" fill="#3B82F6" fill-opacity="0.7"/>
+  <text x="80" y="290" fill="#F8FAFC" fill-opacity="0.12" font-family="system-ui, sans-serif" font-size="88" font-weight="800" letter-spacing="4">E-SPORT X</text>
+</svg>

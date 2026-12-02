@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#09090D"/>
+  <defs>
+    <radialGradient id="g-def" cx="70%" cy="32%" r="64%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#3B82F6" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#09090D" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid-def" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="540" fill="url(#grid-def)"/>
+  <rect width="960" height="540" fill="url(#g-def)"/>
+  <circle cx="480" cy="270" r="150" stroke="#7C3AED" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="480" cy="270" r="95" stroke="#3B82F6" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M445 235L480 270L445 305M515 235L480 270L515 305" stroke="#F8FAFC" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>
+</svg>

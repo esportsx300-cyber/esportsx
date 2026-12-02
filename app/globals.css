@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #09090D;
+  --bg-secondary: #14141B;
+  --bg-elevated: #1B1B24;
+  --bg-shimmer: #1E1E2A;
+  --accent-primary: #7C3AED;
+  --accent-primary-hover: #6D28D9;
+  --accent-glow: #9333EA;
+  --accent-glow-ring: rgba(124, 58, 237, 0.28);
+  --accent-secondary: #3B82F6;
+  --text-primary: #F8FAFC;
+  --text-secondary: #A1A1AA;
+  --status-success: #10B981;
+  --status-warning: #F59E0B;
+  --status-danger: #EF4444;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(124, 58, 237, 0.45);
+  scrollbar-color: #2E2E3E #09090D;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-surface: var(--bg-secondary);
+  --color-elevated: var(--bg-elevated);
+  --color-primary: var(--accent-primary);
+  --color-primary-hover: var(--accent-primary-hover);
+  --color-electric: var(--accent-secondary);
+  --color-foreground: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: #09090D;
+  color: #F8FAFC;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: #09090D;
+  color: #F8FAFC;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: start;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.label-tracked {
+  font-size: 0.75rem;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Interactive cursor & WCAG AA focus-visible */
+a, button, [role="button"], select, input[type="checkbox"], input[type="radio"], summary {
+  cursor: pointer;
+}
+
+button:disabled, [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #9333EA;
+  outline-offset: 2px;
+}
+
+/* Visually hidden utility keeping skip links accessible */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Dark charcoal skeleton shimmer (#14141B -> #1E1E2A -> #14141B) */
+@keyframes esxModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes esx-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-color: #14141B;
+  background-image: linear-gradient(
+    90deg,
+    #14141B 0%,
+    #1E1E2A 50%,
+    #14141B 100%
+  );
+  background-size: 200% 100%;
+  animation: esx-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background-image: none;
+    background-color: #1B1B24;
+  }
+}
+
+/* Native <dialog> modal scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(9, 9, 13, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+/* Scrollbar fallback for older WebKit browsers */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #09090D;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2E2E3E;
+    border-radius: 9999px;
+  }
+}
+
+/* Forced colors (Windows High Contrast) safeguards */
+@media (forced-colors: active) {
+  .esx-card, .esx-surface {
+    border: 1px solid CanvasText;
+  }
+  [aria-selected="true"], [aria-current="page"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Strict 8px container helper matching 1440px max-width & responsive padding */
+.esx-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .esx-container {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 768px) {
+  .esx-container {
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .esx-container {
+    padding-inline: 64px;
+  }
+}
+
+.esx-section {
+  padding-block: 40px;
+}
+
+@media (min-width: 768px) {
+  .esx-section {
+    padding-block: 64px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .esx-section {
+    padding-block: 80px;
+  }
+}
+
+.esx-card-container {
+  container-type: inline-size;
+}
+
+.esx-snap-row {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.esx-snap-row > * {
+  scroll-snap-align: start;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
